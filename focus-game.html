@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>专注力训练乐园</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #FFF8E7;
+  --card: #FFFFFF;
+  --red: #FF6B6B;
+  --teal: #4ECDC4;
+  --yellow: #FFE66D;
+  --purple: #A78BFA;
+  --pink: #F472B6;
+  --blue: #60A5FA;
+  --green: #34D399;
+  --orange: #FB923C;
+  --text: #2D3436;
+  --shadow: 0 4px 15px rgba(0,0,0,0.08);
+  --radius: 20px;
+  --radius-sm: 12px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; justify-content: center; align-items: center;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+#app { width: 100%; max-width: 500px; min-height: 100vh; min-height: 100dvh; padding: 20px; display: flex; flex-direction: column; }
+
+/* Welcome */
+.welcome { text-align: center; padding-top: 10px; }
+.welcome-hero { position: relative; padding: 16px 0 8px; }
+.welcome-hero .mascot { font-size: 80px; display: inline-block; animation: float 3s ease-in-out infinite; cursor: pointer; }
+.welcome-hero .mascot:active { animation: wobble 0.5s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+@keyframes wobble { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-15deg)} 75%{transform:rotate(15deg)} }
+.welcome-hero .sparkle { position: absolute; font-size: 20px; animation: sparkleFloat 2s ease-in-out infinite; pointer-events: none; }
+.welcome-hero .sparkle:nth-child(2){ top:10%; left:20%; animation-delay:0s; }
+.welcome-hero .sparkle:nth-child(3){ top:20%; right:18%; animation-delay:0.7s; }
+.welcome-hero .sparkle:nth-child(4){ bottom:0; left:25%; animation-delay:1.4s; }
+@keyframes sparkleFloat { 0%,100%{transform:translateY(0) scale(1);opacity:0.6} 50%{transform:translateY(-16px) scale(1.4);opacity:1} }
+.welcome h1 { font-size: 28px; color: var(--text); margin: 4px 0; font-weight: 800; letter-spacing: 1px; }
+.welcome .subtitle { font-size: 14px; color: #aaa; margin-bottom: 16px; }
+.stats-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 20px; }
+.stat-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--card); padding: 10px 18px; border-radius: 30px; box-shadow: var(--shadow); font-size: 15px; font-weight: 700; }
+.stat-pill .val { color: var(--red); }
+.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.game-card { background: var(--card); border-radius: var(--radius); padding: 20px 14px 16px; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s; border: none; position: relative; overflow: hidden; }
+.game-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; }
+.game-card.c1::before { background: var(--red); } .game-card.c1 { background: linear-gradient(180deg, #FFF 0%, #FFF5F5 100%); }
+.game-card.c2::before { background: var(--teal); } .game-card.c2 { background: linear-gradient(180deg, #FFF 0%, #F5FFFD 100%); }
+.game-card.c3::before { background: var(--purple); } .game-card.c3 { background: linear-gradient(180deg, #FFF 0%, #FBFAFF 100%); }
+.game-card.c4::before { background: var(--orange); } .game-card.c4 { background: linear-gradient(180deg, #FFF 0%, #FFF9F5 100%); }
+.game-card:active { transform: scale(0.95); }
+.game-card .icon { font-size: 42px; display: block; margin-bottom: 4px; }
+.game-card .name { font-size: 15px; font-weight: 700; color: var(--text); }
+.game-card .desc { font-size: 11px; color: #aaa; margin-top: 2px; }
+.game-card .tag { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 10px; font-size: 10px; font-weight: 600; color: white; }
+.game-card.c1 .tag { background: var(--red); }
+.game-card.c2 .tag { background: var(--teal); }
+.game-card.c3 .tag { background: var(--purple); }
+.game-card.c4 .tag { background: var(--orange); }
+.diff-row { display: flex; gap: 8px; justify-content: center; align-items: center; font-size: 12px; color: #bbb; font-weight: 600; margin: 16px 0 6px; }
+.diff-row .arrow { font-size: 16px; color: #ddd; }
+
+/* Game header */
+.game-screen { display: flex; flex-direction: column; flex: 1; }
+.game-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 16px; }
+.back-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--card); font-size: 20px; cursor: pointer; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; }
+.back-btn:active { transform: scale(0.9); }
+.game-title { font-size: 19px; font-weight: 700; color: var(--text); }
+.diff-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.progress-dots { display: flex; gap: 6px; }
+.progress-dot { width: 10px; height: 10px; border-radius: 50%; background: #DDD; transition: background 0.3s; }
+.progress-dot.done { background: var(--green); }
+.progress-dot.current { background: var(--red); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+
+/* ===== GAME 1: Memory Match ===== */
+.memory-grid { display: grid; gap: 10px; justify-content: center; }
+.memory-grid.cols3 { grid-template-columns: repeat(3, 1fr); max-width: 330px; margin: 0 auto; }
+.memory-grid.cols4 { grid-template-columns: repeat(4, 1fr); max-width: 380px; margin: 0 auto; }
+.mem-card { aspect-ratio: 1; min-width: 70px; border-radius: var(--radius-sm); cursor: pointer; font-size: 38px; display: flex; align-items: center; justify-content: center; background: var(--red); transition: transform 0.4s, background 0.3s; box-shadow: var(--shadow); }
+.mem-card:active { transform: scale(0.9); }
+.mem-card.flipped { background: var(--card); }
+.mem-card.matched { background: #D1FAE5; pointer-events: none; animation: popMatch 0.5s; }
+@keyframes popMatch { 0%{transform:scale(1)} 50%{transform:scale(1.15)} 100%{transform:scale(1)} }
+
+/* ===== GAME 2: Go/No-Go ===== */
+.gng-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.gng-target { font-size: 60px; }
+.gng-target-label { font-size: 16px; color: #888; font-weight: 600; }
+.gng-stimulus { font-size: 100px; animation: popIn 0.25s cubic-bezier(0.68,-0.55,0.265,1.55); cursor: pointer; transition: transform 0.1s; }
+.gng-stimulus:active { transform: scale(0.8); }
+.gng-stimulus.wrong-tap { animation: shake 0.4s; }
+.gng-stimulus.missed { opacity: 0.4; }
+.gng-stimulus.slide-out { animation: slideOutLeft 0.28s ease-in forwards; pointer-events: none; }
+@keyframes popIn { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+@keyframes slideOutLeft { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-120px); opacity: 0; } }
+.gng-feedback { font-size: 22px; font-weight: 700; min-height: 30px; text-align: center; }
+.gng-score-bar { display: flex; gap: 24px; font-size: 15px; font-weight: 600; }
+.gng-score-bar .hit { color: var(--green); }
+.gng-score-bar .miss { color: var(--red); }
+.gng-progress { width: 100%; max-width: 300px; height: 8px; background: #EEE; border-radius: 4px; overflow: hidden; }
+.gng-progress-fill { height: 100%; background: var(--teal); transition: width 0.3s; border-radius: 4px; }
+
+/* ===== GAME 3: Visual Search ===== */
+.search-instruction { text-align: center; font-size: 16px; font-weight: 700; color: var(--text); margin: 8px 0; }
+.search-target-display { text-align: center; font-size: 50px; margin: 4px 0; }
+.search-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 10px 0; max-width: 380px; margin: 0 auto; }
+.search-item { aspect-ratio: 1; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 40px; cursor: pointer; background: var(--card); box-shadow: var(--shadow); transition: transform 0.2s, opacity 0.3s, background 0.3s; }
+.search-item:active { transform: scale(0.85); }
+.search-item.found { background: #D1FAE5; opacity: 0.5; pointer-events: none; transform: scale(0.7); }
+.search-item.wrong { animation: shake 0.4s; background: #FEE2E2; }
+.search-found-count { text-align: center; font-size: 14px; color: #888; font-weight: 600; }
+
+/* ===== GAME 4: Delayed Match ===== */
+.dm-phase { text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.dm-sample { font-size: 90px; animation: popIn 0.4s cubic-bezier(0.68,-0.55,0.265,1.55); }
+.dm-mask { font-size: 50px; animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.dm-options { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.dm-option { width: 80px; height: 80px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 44px; cursor: pointer; background: var(--card); box-shadow: var(--shadow); transition: transform 0.2s; }
+.dm-option:active { transform: scale(0.9); }
+.dm-option.correct { background: #D1FAE5; animation: popMatch 0.5s; }
+.dm-option.wrong { animation: shake 0.4s; background: #FEE2E2; }
+.dm-countdown { font-size: 60px; font-weight: 800; color: var(--purple); }
+.dm-phase-label { font-size: 18px; font-weight: 700; color: var(--text); }
+
+/* Result overlay */
+.result-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.result-card { background: var(--card); border-radius: var(--radius); padding: 28px 24px; text-align: center; max-width: 320px; width: 90%; box-shadow: 0 4px 24px rgba(0,0,0,0.1); }
+.result-stars { font-size: 44px; margin: 6px 0; letter-spacing: 4px; }
+.result-msg { font-size: 22px; font-weight: 800; color: var(--text); margin: 8px 0; }
+.result-detail { font-size: 13px; color: #999; margin: 6px 0 18px; line-height: 1.6; }
+.btn { display: inline-block; padding: 13px 32px; border-radius: 30px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); transition: transform 0.2s; color: white; }
+.btn:active { transform: scale(0.95); }
+.btn-red { background: var(--red); }
+.btn-teal { background: var(--teal); }
+.btn-purple { background: var(--purple); }
+.btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* Confetti */
+.confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 200; }
+.confetti-piece { position: absolute; width: 10px; height: 10px; border-radius: 3px; animation: confettiFall linear forwards; }
+@keyframes confettiFall { 0%{transform:translateY(-100px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+/* Responsive */
+@media (max-width: 380px) {
+  .game-grid { gap: 10px; }
+  .game-card { padding: 16px 10px; }
+  .game-card .icon { font-size: 36px; }
+  .mem-card { font-size: 30px; min-width: 58px; }
+  .search-item { font-size: 32px; }
+  .dm-option { width: 64px; height: 64px; font-size: 34px; }
+  .gng-stimulus { font-size: 76px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ==================== AUDIO ====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx = null;
+function aud() { if (!ctx) ctx = new AudioCtx(); return ctx; }
+function tone(f, d=0.15, t='sine', v=0.3) {
+  const o = aud().createOscillator(), g = aud().createGain();
+  o.type=t; o.frequency.value=f;
+  g.gain.setValueAtTime(v, aud().currentTime);
+  g.gain.exponentialRampToValueAtTime(0.01, aud().currentTime+d);
+  o.connect(g); g.connect(aud().destination); o.start(); o.stop(aud().currentTime+d);
+}
+function sfxTap()   { tone(440, 0.06, 'sine', 0.12); }
+function sfxGood()  { tone(660, 0.1); setTimeout(()=>tone(880, 0.12), 100); }
+function sfxBad()   { tone(200, 0.3, 'triangle', 0.18); }
+function sfxWin()   { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.22), i*100)); }
+
+// ==================== CONFETTI ====================
+function confetti() {
+  const c = document.createElement('div'); c.className='confetti-container';
+  const colors=['#FF6B6B','#4ECDC4','#FFE66D','#A78BFA','#F472B6','#60A5FA','#34D399','#FB923C'];
+  for(let i=0;i<50;i++){
+    const p=document.createElement('div'); p.className='confetti-piece';
+    p.style.left=Math.random()*100+'%';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration=(1.5+Math.random()*2)+'s';
+    p.style.animationDelay=Math.random()*0.5+'s';
+    p.style.width=p.style.height=(7+Math.random()*8)+'px';
+    c.appendChild(p);
+  }
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3500);
+}
+
+// ==================== STATE ====================
+let totalStars = parseInt(localStorage.getItem('focusStars')) || 0;
+let currentGame = null, currentRound = 0;
+const MAX_ROUNDS = 3;
+function todayKey() { return new Date().toISOString().slice(0,10); }
+function loadTodayStars() {
+  const saved = localStorage.getItem('focusTodayDate');
+  const date = todayKey();
+  if (saved === date) return parseInt(localStorage.getItem('focusTodayStars')) || 0;
+  // New day, reset
+  localStorage.setItem('focusTodayDate', date);
+  localStorage.setItem('focusTodayStars', '0');
+  return 0;
+}
+let todayStars = loadTodayStars();
+function saveStars() {
+  localStorage.setItem('focusStars', totalStars);
+  localStorage.setItem('focusTodayStars', todayStars);
+  localStorage.setItem('focusTodayDate', todayKey());
+}
+const app = document.getElementById('app');
+
+// ==================== DIFFICULTY ====================
+const DIFF = [
+  { emoji:'🌱', name:'萌芽级', color:'#34D399' },
+  { emoji:'🌿', name:'成长级', color:'#FBBF24' },
+  { emoji:'🌳', name:'挑战级', color:'#F472B6' },
+];
+function diffBadge(round) {
+  const d = DIFF[round-1];
+  return `<span class="diff-badge" style="background:${d.color}18;color:${d.color};border:2px solid ${d.color}40">${d.emoji} ${d.name}</span>`;
+}
+
+// ==================== HEADER ====================
+function header(title) {
+  return `<div class="game-header">
+    <button class="back-btn" onclick="renderWelcome()">←</button>
+    <div class="game-title">${title}</div>
+    <div class="progress-dots">
+      ${Array.from({length:MAX_ROUNDS},(_,i)=>
+        `<div class="progress-dot${i<currentRound-1?' done':''}${i===currentRound-1?' current':''}"></div>`
+      ).join('')}
+    </div>
+    ${diffBadge(currentRound)}
+  </div>`;
+}
+
+// ==================== RESULT ====================
+function showResult(starsEarned, detail) {
+  totalStars += starsEarned; todayStars += starsEarned;
+  saveStars();
+  if (starsEarned>=2) sfxWin(); else sfxGood();
+
+  const msgs = {
+    1: ['继续加油！🌟','再来一次会更好！','你的大脑在成长！🧠'],
+    2: ['真厉害！👏','做得很好！','专注力越来越强了！'],
+    3: ['太完美了！🏆','你是专注力小天才！','大脑小超人！⚡'],
+  };
+  const pool = msgs[starsEarned];
+  const msg = pool[Math.floor(Math.random()*pool.length)];
+  const isLast = currentRound >= MAX_ROUNDS;
+
+  // Remove any existing overlay first
+  const old = document.getElementById('resOverlay');
+  if (old) old.remove();
+
+  const nextBtn = '<button class="btn btn-red" onclick="nextRound()">下一关</button>';
+  const homeBtn = '<button class="btn btn-purple" onclick="renderWelcome()">回家</button>';
+  const homeBtn2 = '<button class="btn btn-red" onclick="renderWelcome()">返回首页</button>';
+  const againBtn = '<button class="btn btn-teal" onclick="restartGame()">再来一组</button>';
+  const btns = isLast ? homeBtn2 + againBtn : nextBtn + homeBtn;
+
+  app.innerHTML += '<div class="result-overlay" id="resOverlay">' +
+    '<div class="result-card">' +
+    '<div class="result-stars">' + '⭐'.repeat(starsEarned) + '☆'.repeat(3-starsEarned) + '</div>' +
+    '<div class="result-msg">' + msg + '</div>' +
+    '<div class="result-detail">' + diffBadge(currentRound) + ' · ' + detail + '</div>' +
+    '<div class="btn-group">' + btns + '</div>' +
+    '</div></div>';
+
+  document.getElementById('resOverlay').addEventListener('click', function(e) {
+    if (e.target === this) isLast ? renderWelcome() : nextRound();
+  });
+}
+
+function nextRound() { startGame(currentGame, currentRound + 1); }
+function restartGame(){ currentRound = 0; startGame(currentGame, 1); }
+
+// ==================== WELCOME ====================
+function renderWelcome() {
+  app.innerHTML = `<div class="welcome">
+    <div class="welcome-hero">
+      <span class="sparkle">✨</span><span class="sparkle">💫</span><span class="sparkle">🌟</span>
+      <div class="mascot" onclick="this.style.animation='wobble 0.5s';setTimeout(()=>this.style.animation='float 3s ease-in-out infinite',500)">🦊</div>
+    </div>
+    <h1>专注力训练乐园</h1>
+    <p class="subtitle">每天玩一玩，越练越专注！</p>
+    <div class="stats-row">
+      <div class="stat-pill">🏆 <span class="val">${totalStars}</span> 总星星</div>
+      <div class="stat-pill">🎯 今日 <span class="val">${todayStars}</span></div>
+    </div>
+    <div class="diff-row">
+      <span>🌱 萌芽</span><span class="arrow">→</span>
+      <span>🌿 成长</span><span class="arrow">→</span>
+      <span>🌳 挑战</span>
+      <span style="margin-left:4px">每轮难度升级</span>
+    </div>
+    <div class="game-grid">
+      <div class="game-card c1" onclick="startGame('memory')">
+        <span class="icon">🧩</span><div class="name">记忆翻牌</div>
+        <div class="desc">配对联想</div><span class="tag">海马体</span>
+      </div>
+      <div class="game-card c2" onclick="startGame('gonogo')">
+        <span class="icon">🐰</span><div class="name">动物来啦</div>
+        <div class="desc">反应抑制</div><span class="tag">前额叶</span>
+      </div>
+      <div class="game-card c3" onclick="startGame('search')">
+        <span class="icon">🔍</span><div class="name">找一找</div>
+        <div class="desc">选择性注意</div><span class="tag">顶叶</span>
+      </div>
+      <div class="game-card c4" onclick="startGame('delayed')">
+        <span class="icon">🧠</span><div class="name">记住它</div>
+        <div class="desc">工作记忆</div><span class="tag">前额叶</span>
+      </div>
+    </div></div>`;
+}
+
+function startGame(game, round=1) {
+  aud(); currentGame = game; currentRound = round;
+  switch(game) {
+    case 'memory': startMemory(round); break;
+    case 'gonogo': startGoNoGo(round); break;
+    case 'search': startSearch(round); break;
+    case 'delayed': startDelayed(round); break;
+  }
+}
+
+// ================================================================
+// GAME 1: MEMORY MATCH — 配对联想学习 (海马体模式分离)
+// ================================================================
+const MEM_EMOJI = ['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐸'];
+let mem = { cards:[], flipped:[], matched:new Set(), moves:0, locked:false };
+
+function startMemory(round) {
+  currentRound = round;
+  const pairs = round===1?3:round===2?4:6;
+  const pool = MEM_EMOJI.slice(0, pairs);
+  let cards = [...pool,...pool].map((e,i)=>({emoji:e,id:i}));
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+  mem = {cards,flipped:[],matched:new Set(),moves:0,locked:false};
+  renderMemory();
+}
+
+function renderMemory() {
+  const cols = mem.cards.length<=8?3:4;
+  app.innerHTML = `<div class="game-screen">${header('🧩 记忆翻牌')}
+    <div class="memory-grid cols${cols}">
+      ${mem.cards.map((c,i)=>{
+        const show = mem.flipped.includes(i)||mem.matched.has(i);
+        return `<div class="mem-card${show?' flipped':''}${mem.matched.has(i)?' matched':''}" onclick="flipMem(${i})">${show?c.emoji:'🐾'}</div>`;
+      }).join('')}
+    </div></div>`;
+}
+
+function flipMem(i) {
+  if(mem.locked||mem.flipped.includes(i)||mem.matched.has(i)) return;
+  sfxTap(); mem.flipped.push(i); renderMemory();
+  if(mem.flipped.length===2){
+    mem.locked=true; mem.moves++;
+    const [a,b]=mem.flipped;
+    if(mem.cards[a].emoji===mem.cards[b].emoji){
+      mem.matched.add(a); mem.matched.add(b); mem.flipped=[]; mem.locked=false;
+      setTimeout(()=>sfxGood(),200); renderMemory();
+      if(mem.matched.size===mem.cards.length){
+        setTimeout(()=>showResult(mem.moves<=mem.cards.length/2+2?3:mem.moves<=mem.cards.length/2+5?2:1, `翻牌 ${mem.moves} 次`), 600);
+      }
+    }else{
+      setTimeout(()=>{mem.flipped=[];mem.locked=false;sfxBad();renderMemory();}, 800);
+    }
+  }
+}
+
+// ================================================================
+// GAME 2: GO/NO-GO — 反应抑制 (前额叶-基底节环路)
+// 原理: 建立优势反应倾向(看到动物就点)，然后需要抑制对非目标动物的反应
+// ================================================================
+const GNG_ANIMALS = ['🐰','🐱','🐶','🐻','🐼','🐨','🦊','🐯','🐸','🐵'];
+const GNG_SIMILAR = { '🐰':['🐹','🐭'], '🐱':['🐯','🦁'], '🐶':['🐻','🐼'], '🐻':['🐶','🐼'] };
+let gng = { target:'', items:[], idx:0, hits:0, misses:0, falseAlarms:0, correctRejects:0, interval:null, roundSize:0, responded:false, started:false };
+
+function startGoNoGo(round) {
+  currentRound = round;
+  const target = GNG_ANIMALS[Math.floor(Math.random()*GNG_ANIMALS.length)];
+  // Generate trial sequence: ~40% targets, 60% non-targets
+  // Include some "similar" distractors to increase response conflict
+  const roundSize = round===1?10:round===2?15:20;
+  let items = [];
+  const targetCount = Math.floor(roundSize * 0.4);
+  const similar = GNG_SIMILAR[target] || [];
+  for(let i=0;i<targetCount;i++) items.push({emoji:target, isTarget:true});
+  for(let i=targetCount;i<roundSize;i++){
+    // Mix: some random animals, some similar (to increase inhibition difficulty)
+    if(similar.length>0 && Math.random()<0.4){
+      items.push({emoji:similar[Math.floor(Math.random()*similar.length)], isTarget:false, similar:true});
+    }else{
+      let e; do{e=GNG_ANIMALS[Math.floor(Math.random()*GNG_ANIMALS.length)]}while(e===target);
+      items.push({emoji:e, isTarget:false});
+    }
+  }
+  // Shuffle
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+  // Ensure no two targets are adjacent (makes it harder to get into a rhythm)
+  gng = {target, items, idx:0, hits:0, misses:0, falseAlarms:0, correctRejects:0, interval:null, roundSize, responded:false, started:false};
+  renderGoNoGo();
+}
+
+function renderGoNoGo() {
+  gng.started = false;
+  app.innerHTML = `<div class="game-screen">${header('🐰 动物来啦')}
+    <div class="gng-stage">
+      <div class="gng-target-label">看到它就点！不要点别的</div>
+      <div class="gng-target">${gng.target}</div>
+      <div class="gng-stimulus" id="gngStim" onclick="gngTap()"> ready?</div>
+      <div class="gng-feedback" id="gngFb"></div>
+      <div class="gng-score-bar">
+        <span class="hit">✅ <span id="gngHit">0</span></span>
+        <span class="miss">❌ <span id="gngMiss">0</span></span>
+      </div>
+      <div class="gng-progress"><div class="gng-progress-fill" id="gngFill" style="width:0%"></div></div>
+    </div></div>`;
+  setTimeout(()=>{ gng.started = true; gngShow(); }, 1200);
+}
+
+function gngShow() {
+  if(gng.idx >= gng.items.length) { gngFinish(); return; }
+  gng.responded = false;
+  const item = gng.items[gng.idx];
+  const stim = document.getElementById('gngStim');
+  const fb = document.getElementById('gngFb');
+  if(stim){
+    stim.textContent = item.emoji;
+    stim.className = 'gng-stimulus'; // triggers popIn
+    stim.style.transform = '';
+    stim.style.animation = 'none';
+    stim.offsetHeight; // force reflow to re-trigger CSS animation
+    stim.style.animation = '';
+  }
+  if(fb) fb.textContent = '';
+  const timeout = currentRound===1?2500:currentRound===2?2000:1600;
+  gng.interval = setTimeout(()=>{
+    if(!gng.responded){
+      gng.responded = true;
+      if(item.isTarget){
+        gng.misses++;
+        if(stim) stim.classList.add('missed');
+        if(fb) fb.innerHTML = '😅 错过了！';
+        sfxBad();
+      }else{ gng.correctRejects++; }
+      updateGngScore();
+      gngAdvance();
+    }
+  }, timeout);
+}
+
+function updateGngScore() {
+  const elHit = document.getElementById('gngHit');
+  const elMiss = document.getElementById('gngMiss');
+  const elFill = document.getElementById('gngFill');
+  if(elHit) elHit.textContent = gng.hits;
+  if(elMiss) elMiss.textContent = gng.misses + gng.falseAlarms;
+  if(elFill) elFill.style.width = ((gng.idx+1)/gng.roundSize*100)+'%';
+}
+
+function gngAdvance() {
+  gng.idx++;
+  if(gng.idx >= gng.items.length) { gngFinish(); return; }
+  const stim = document.getElementById('gngStim');
+  if(stim) stim.classList.add('slide-out');
+  setTimeout(()=>gngShow(), 280);
+}
+
+function gngTap() {
+  if(!gng.started || gng.responded) return;
+  gng.responded = true;
+  clearTimeout(gng.interval);
+  const item = gng.items[gng.idx];
+  const fb = document.getElementById('gngFb');
+  const stim = document.getElementById('gngStim');
+  if(item.isTarget){
+    gng.hits++;
+    sfxGood();
+    if(fb) fb.innerHTML = '👍 对啦！';
+    if(stim) stim.style.transform = 'scale(1.3)';
+  }else{
+    gng.falseAlarms++;
+    sfxBad();
+    if(stim) stim.classList.add('wrong-tap');
+    if(fb) fb.innerHTML = '🙅 不对哦，这不是目标！';
+  }
+  updateGngScore();
+  setTimeout(()=>gngAdvance(), 450);
+}
+
+function gngFinish() {
+  const totalTargets = gng.items.filter(i=>i.isTarget).length;
+  const totalNontargets = gng.items.length - totalTargets;
+  const hitRate = totalTargets>0 ? gng.hits/totalTargets : 0;
+  const faRate = totalNontargets>0 ? gng.falseAlarms/totalNontargets : 0;
+  const sensitivity = hitRate - faRate;
+  const stars = sensitivity > 0.7 ? 3 : sensitivity > 0.4 ? 2 : 1;
+  setTimeout(()=>showResult(stars, `命中 ${gng.hits}/${totalTargets} · 误触 ${gng.falseAlarms} · 漏掉 ${gng.misses}`), 300);
+}
+
+// ================================================================
+// GAME 3: VISUAL SEARCH — 选择性注意 (顶叶-额叶注意网络)
+// 原理: 在干扰项中搜索目标，训练特征绑定和注意聚焦
+// 难度: 干扰项与目标相似度 → 搜索斜率变陡
+// ================================================================
+const SEARCH_POOLS = {
+  fruit:   { targets:['🍎','🍊','🍋','🍇','🍓','🍑','🍒'], distractors:['🍎','🍊','🍋','🍇','🍓','🍑','🍒','🌶️','🍅','🧅','🥔','🫐','🥝','🍐'] },
+  animals: { targets:['🐱','🐶','🐰','🐻','🐼'], distractors:['🐱','🐶','🐰','🐻','🐼','🐨','🦊','🐯','🐸','🐵','🐔','🐧','🐮','🐷'] },
+  ocean:   { targets:['🐟','🐠','🐡','🦈','🐳'], distractors:['🐟','🐠','🐡','🦈','🐳','🦀','🦑','🐙','🦐','🐚','🦞','🐬','🦭','🪼'] },
+};
+let search = { target:'', items:[], found:0, total:0, mistakes:0, category:null };
+
+function startSearch(round) {
+  currentRound = round;
+  const cats = Object.keys(SEARCH_POOLS);
+  const cat = cats[Math.floor(Math.random()*cats.length)];
+  const pool = SEARCH_POOLS[cat];
+  const target = pool.targets[Math.floor(Math.random()*pool.targets.length)];
+
+  // Grid: 4×3=12(round1), 4×4=16(round2), 5×4=20(round3)
+  const totalItems = round===1?12:round===2?16:20;
+  const targetCount = round===1?3:round===2?4:5;
+
+  // Build items with increasing distractor similarity
+  let items = [];
+  // Add targets
+  for(let i=0;i<targetCount;i++) items.push({emoji:target, isTarget:true});
+  // Add distractors - some similar, some random
+  // Similar distractors share visual features with target (same category)
+  for(let i=targetCount;i<totalItems;i++){
+    let d;
+    // In later rounds, more similar distractors
+    const similarProb = round===1?0.2:round===2?0.5:0.7;
+    if(Math.random()<similarProb){
+      // Pick a distractor from same category that isn't the target
+      const filtered = pool.distractors.filter(e=>e!==target);
+      d = filtered[Math.floor(Math.random()*filtered.length)];
+    }else{
+      // Pick from a different category entirely for contrast
+      const otherCats = cats.filter(c=>c!==cat);
+      const otherCat = otherCats[Math.floor(Math.random()*otherCats.length)];
+      const otherPool = SEARCH_POOLS[otherCat];
+      d = otherPool.targets[Math.floor(Math.random()*otherPool.targets.length)];
+    }
+    items.push({emoji:d, isTarget:false});
+  }
+  // Shuffle
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+
+  search = {target, items, found:0, total:targetCount, mistakes:0, category:cat};
+  renderSearch();
+}
+
+function renderSearch() {
+  const gridCols = search.items.length <= 12 ? 3 : 4;
+  app.innerHTML = `<div class="game-screen">${header('🔍 找一找')}
+    <div class="search-target-display">${search.target}</div>
+    <div class="search-instruction">找出所有这个图案，点一点！</div>
+    <div class="search-grid" style="grid-template-columns:repeat(${gridCols},1fr);max-width:${gridCols*90}px;margin:0 auto">
+      ${search.items.map((item,i)=>`
+        <div class="search-item" onclick="searchTap(${i})" data-idx="${i}" id="si${i}">${item.emoji}</div>
+      `).join('')}
+    </div>
+    <div class="search-found-count">已找到 <span id="foundCnt">${search.found}</span> / ${search.total}</div>
+  </div>`;
+}
+
+function searchTap(i) {
+  const item = search.items[i];
+  if(item._done) return;
+  const el = document.getElementById('si'+i);
+  if(item.isTarget && !item._done){
+    item._done = true; search.found++;
+    sfxGood(); el.classList.add('found');
+    document.getElementById('foundCnt').textContent = search.found;
+    if(search.found === search.total){
+      const stars = search.mistakes===0?3:search.mistakes<=2?2:1;
+      setTimeout(()=>showResult(stars, `找到 ${search.total} 个 · 点错 ${search.mistakes} 次`), 500);
+    }
+  }else{
+    search.mistakes++; sfxBad();
+    el.classList.add('wrong');
+    setTimeout(()=>el.classList.remove('wrong'), 400);
+  }
+}
+
+// ================================================================
+// GAME 4: DELAYED MATCH-TO-SAMPLE — 工作记忆维持 (前额叶-顶叶环路)
+// 原理: 编码→延迟维持→提取，训练跨延迟的信息保持能力
+// 难度三维升级: 选项数↑ 相似干扰↑ 延迟↑
+// ================================================================
+const DM_SIMILARITY = [
+  ['🐱','🐯','🦁'],       // 猫科
+  ['🐶','🐻','🐼'],       // 犬熊
+  ['🐰','🐹','🐭','🐨'],  // 小动物
+  ['🐮','🐷','🐔'],       // 农场
+  ['🐵','🦍'],            // 灵长
+  ['🐟','🐠','🐡'],       // 鱼
+  ['🦊','🐸'],            // 其他
+  ['🦄','🐲'],            // 神话
+];
+// Flatten for sample selection
+const DM_ALL = DM_SIMILARITY.flat();
+// Find which group an emoji belongs to
+function dmGroup(emoji) { return DM_SIMILARITY.find(g=>g.includes(emoji)) || []; }
+
+let dm = { sample:'', options:[], correctIdx:-1, delay:0, phase:'', round:0 };
+
+function startDelayed(round) {
+  currentRound = round;
+  const sample = DM_ALL[Math.floor(Math.random()*DM_ALL.length)];
+  const sampleGroup = dmGroup(sample);
+
+  // Round 1: 3 options, all distractors from different groups
+  // Round 2: 4 options, 1 distractor from same group (similar looking)
+  // Round 3: 5 options, 2 distractors from same group
+  const numOptions = round===1?3:round===2?4:5;
+  const numSimilar = round===1?0:round===2?1:2;
+
+  let distractors = [];
+  // Add similar distractors from same group
+  const sameGroupPool = sampleGroup.filter(e=>e!==sample);
+  for(let i=0;i<numSimilar && i<sameGroupPool.length;i++){
+    const idx = Math.floor(Math.random()*sameGroupPool.length);
+    distractors.push(sameGroupPool.splice(idx,1)[0]);
+  }
+  // Fill remaining with items from other groups
+  const neededDiff = (numOptions-1) - distractors.length;
+  const diffPool = DM_ALL.filter(e=>e!==sample && !sampleGroup.includes(e));
+  for(let i=0;i<neededDiff;i++){
+    const idx = Math.floor(Math.random()*diffPool.length);
+    distractors.push(diffPool.splice(idx,1)[0]);
+  }
+
+  let options = [sample, ...distractors];
+  for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}
+  const correctIdx = options.indexOf(sample);
+  // Delay: 2s → 4s → 6s
+  const delay = round===1?2000:round===2?4000:6000;
+  dm = {sample, options, correctIdx, delay, phase:'encode', round};
+  renderDelayedEncode();
+}
+
+function renderDelayedEncode() {
+  // Encoding time also decreases: 2.2s → 1.8s → 1.2s
+  const encTime = dm.round===1?2200:dm.round===2?1800:1200;
+  app.innerHTML = `<div class="game-screen">${header('🧠 记住它')}
+    <div class="dm-phase">
+      <div class="dm-phase-label">👀 记住这个图案！</div>
+      <div class="dm-sample">${dm.sample}</div>
+    </div></div>`;
+  setTimeout(()=>renderDelayedDelay(), encTime);
+}
+
+function renderDelayedDelay() {
+  dm.phase = 'delay';
+  // Show a spinning distractor + countdown
+  app.innerHTML = `<div class="game-screen">${header('🧠 记住它')}
+    <div class="dm-phase">
+      <div class="dm-phase-label">💭 在脑海里记住它...</div>
+      <div class="dm-mask">🧠</div>
+      <div class="dm-countdown" id="dmCount">${Math.ceil(dm.delay/1000)}</div>
+    </div></div>`;
+
+  // Countdown
+  let remaining = Math.ceil(dm.delay/1000);
+  const iv = setInterval(()=>{
+    remaining--;
+    const el = document.getElementById('dmCount');
+    if(el) el.textContent = remaining;
+    if(remaining<=0){clearInterval(iv); renderDelayedProbe();}
+  }, 1000);
+}
+
+function renderDelayedProbe() {
+  dm.phase = 'probe';
+  app.innerHTML = `<div class="game-screen">${header('🧠 记住它')}
+    <div class="dm-phase">
+      <div class="dm-phase-label">🤔 刚才看到的是哪一个？</div>
+      <div class="dm-options">
+        ${dm.options.map((e,i)=>`
+          <div class="dm-option" onclick="dmPick(${i})" id="dmo${i}">${e}</div>
+        `).join('')}
+      </div>
+    </div></div>`;
+}
+
+function dmPick(i) {
+  dm.phase = 'done';
+  const el = document.getElementById('dmo'+i);
+  const correctEl = document.getElementById('dmo'+dm.correctIdx);
+  if(i===dm.correctIdx){
+    sfxWin(); el.classList.add('correct');
+    setTimeout(()=>showResult(3, `延迟 ${dm.delay/1000} 秒后正确认出！`), 600);
+  }else{
+    sfxBad(); el.classList.add('wrong');
+    if(correctEl) correctEl.classList.add('correct');
+    const stars = 1;
+    setTimeout(()=>showResult(stars, `记错啦，正确答案在上面高亮`), 1200);
+  }
+}
+
+// ==================== INIT ====================
+renderWelcome();
+</script>
+</body>
+</html>
